@@ -1,0 +1,119 @@
+{
+  "description": "Radif-Signature vectors made with radif-service's own signing function. For each case, verify(secret, header, body as UTF-8 bytes, now, tolerance_seconds) must give `expect`: valid, or refuse as stale, mismatch or malformed. An SDK may report mismatch and malformed with one error type, but must refuse both, and must report stale separately or with the same error type.",
+  "secret": "rdf_sig_c2FuZGJveC1vbmx5LWV4YW1wbGUtc2VjcmV0LWZvci10ZXN0cw",
+  "tolerance_seconds": 300,
+  "cases": [
+    {
+      "name": "valid paid message",
+      "header": "t=1765792992,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765793002,
+      "expect": "valid"
+    },
+    {
+      "name": "valid message with a Persian description, raw UTF-8 bytes",
+      "header": "t=1765793052,v1=1d12694fa5d83352a2e725c1034a060081751be547c8f184078403e084e050bb",
+      "body": "{\"id\":\"5b1c0f9e-8d7a-4e3b-9c2d-1a0b9c8d7e6f\",\"type\":\"payment.canceled\",\"created_at\":\"2026-12-15T11:00:00Z\",\"data\":{\"id\":\"7a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d\",\"order_id\":\"A-77\",\"amount\":50000,\"currency\":\"IRT\",\"amount_toman\":50000,\"state\":\"canceled\",\"checkout_url\":\"https://app-stage.radif.me/q/ZyXw987654\",\"return_url\":\"https://shop.example/radif/return?order=A-77\",\"description\":\"سفارش ۷۷\",\"created_at\":\"2026-12-15T10:50:00Z\",\"expires_at\":\"2026-12-15T11:05:00Z\",\"paid_at\":null,\"reference\":null}}",
+      "now": 1765793052,
+      "expect": "valid"
+    },
+    {
+      "name": "valid at exactly five minutes old",
+      "header": "t=1765792992,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765793292,
+      "expect": "valid"
+    },
+    {
+      "name": "valid at exactly five minutes ahead of the clock",
+      "header": "t=1765792992,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792692,
+      "expect": "valid"
+    },
+    {
+      "name": "parts in another order, with spaces and an unknown part",
+      "header": "v0=deadbeef, v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556 , t=1765792992",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "valid"
+    },
+    {
+      "name": "stale: older than five minutes",
+      "header": "t=1765792992,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765793293,
+      "expect": "stale"
+    },
+    {
+      "name": "stale: more than five minutes in the future",
+      "header": "t=1765792992,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792691,
+      "expect": "stale"
+    },
+    {
+      "name": "body changed by one byte",
+      "header": "t=1765792992,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250001,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "mismatch"
+    },
+    {
+      "name": "body re-serialised with whitespace",
+      "header": "t=1765792992,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\n  \"id\": \"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\n  \"type\": \"payment.paid\",\n  \"created_at\": \"2026-12-15T10:03:12Z\",\n  \"data\": {\n    \"id\": \"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\n    \"order_id\": \"1042\",\n    \"amount\": 1250000,\n    \"currency\": \"IRR\",\n    \"amount_toman\": 125000,\n    \"state\": \"paid\",\n    \"checkout_url\": \"https://app-stage.radif.me/q/AbCd123456\",\n    \"return_url\": \"https://shop.example/radif/return?order=1042\",\n    \"description\": \"Order 1042\",\n    \"created_at\": \"2026-12-15T10:00:00Z\",\n    \"expires_at\": \"2026-12-15T10:15:00Z\",\n    \"paid_at\": \"2026-12-15T10:03:11Z\",\n    \"reference\": \"R-20261215-000042\"\n  }\n}",
+      "now": 1765792992,
+      "expect": "mismatch"
+    },
+    {
+      "name": "signed with another website's secret",
+      "header": "t=1765792992,v1=953c749ae64affb53398654ea98e735e501db7f3d6d976b9b626c9acdce3e799",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "mismatch"
+    },
+    {
+      "name": "timestamp changed, signature kept",
+      "header": "t=1765792993,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "mismatch"
+    },
+    {
+      "name": "signature in upper case",
+      "header": "t=1765792992,v1=C450D176D387C0F5F651A243D9037971D7B2A4B48445717F737700388652F556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "mismatch"
+    },
+    {
+      "name": "no v1 part",
+      "header": "t=1765792992",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "malformed"
+    },
+    {
+      "name": "no t part",
+      "header": "v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "malformed"
+    },
+    {
+      "name": "t is not a number",
+      "header": "t=abc,v1=c450d176d387c0f5f651a243d9037971d7b2a4b48445717f737700388652f556",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "malformed"
+    },
+    {
+      "name": "empty header",
+      "header": "",
+      "body": "{\"id\":\"0d6e3f6c-2a51-4d55-8d0f-5a0c6c9d4b71\",\"type\":\"payment.paid\",\"created_at\":\"2026-12-15T10:03:12Z\",\"data\":{\"id\":\"6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10\",\"order_id\":\"1042\",\"amount\":1250000,\"currency\":\"IRR\",\"amount_toman\":125000,\"state\":\"paid\",\"checkout_url\":\"https://app-stage.radif.me/q/AbCd123456\",\"return_url\":\"https://shop.example/radif/return?order=1042\",\"description\":\"Order 1042\",\"created_at\":\"2026-12-15T10:00:00Z\",\"expires_at\":\"2026-12-15T10:15:00Z\",\"paid_at\":\"2026-12-15T10:03:11Z\",\"reference\":\"R-20261215-000042\"}}",
+      "now": 1765792992,
+      "expect": "malformed"
+    }
+  ]
+}

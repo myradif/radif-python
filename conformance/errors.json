@@ -1,0 +1,196 @@
+{
+  "description": "Answers the API gives, and the error each SDK must raise. `kind` names the SDK error class family: authentication, permission, not_found, conflict, validation, rate_limit, server. Every error exposes status, code, message and, for validation, fields. A body that is not the documented JSON still raises the kind of its status, with code `unknown`. `retryable` says whether the SDK's own retry may resend it (create only with the same Idempotency-Key).",
+  "cases": [
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "validation failed",
+          "fields": {
+            "amount": [
+              {
+                "code": "amount_invalid",
+                "message": "amount must be a positive integer in Toman"
+              }
+            ]
+          }
+        }
+      },
+      "kind": "validation",
+      "code": "validation_failed",
+      "retryable": false
+    },
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "validation_failed",
+          "message": "validation failed",
+          "fields": {
+            "amount_toman": [
+              {
+                "code": "amount_out_of_range",
+                "message": "amount is outside the allowed range"
+              }
+            ]
+          }
+        }
+      },
+      "kind": "validation",
+      "code": "validation_failed",
+      "retryable": false
+    },
+    {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "shop_key_invalid",
+          "message": "The shop key is not valid."
+        }
+      },
+      "kind": "authentication",
+      "code": "shop_key_invalid",
+      "retryable": false
+    },
+    {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "shop_key_environment",
+          "message": "This key was made for another environment."
+        }
+      },
+      "kind": "authentication",
+      "code": "shop_key_environment",
+      "retryable": false
+    },
+    {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "shop_site_inactive",
+          "message": "This website cannot take payments at the moment."
+        }
+      },
+      "kind": "permission",
+      "code": "shop_site_inactive",
+      "retryable": false
+    },
+    {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "not_found",
+          "message": "resource not found"
+        }
+      },
+      "kind": "not_found",
+      "code": "not_found",
+      "retryable": false
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "idempotency_conflict",
+          "message": "This request key was already used for a different operation"
+        }
+      },
+      "kind": "conflict",
+      "code": "idempotency_conflict",
+      "retryable": false
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "shop_order_processing",
+          "message": "An earlier payment of this order is still at the bank."
+        }
+      },
+      "kind": "conflict",
+      "code": "shop_order_processing",
+      "retryable": false
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "shop_payment_processing",
+          "message": "This payment is still at the bank."
+        }
+      },
+      "kind": "conflict",
+      "code": "shop_payment_processing",
+      "retryable": false
+    },
+    {
+      "status": 409,
+      "body": {
+        "error": {
+          "code": "shop_payment_final",
+          "message": "This payment has ended."
+        }
+      },
+      "kind": "conflict",
+      "code": "shop_payment_final",
+      "retryable": false
+    },
+    {
+      "status": 422,
+      "body": {
+        "error": {
+          "code": "shop_return_url",
+          "message": "This address is not on an approved domain of the website."
+        }
+      },
+      "kind": "validation",
+      "code": "shop_return_url",
+      "retryable": false
+    },
+    {
+      "status": 429,
+      "body": {
+        "error": {
+          "code": "rate_limited",
+          "message": "too many requests"
+        }
+      },
+      "kind": "rate_limit",
+      "code": "rate_limited",
+      "retryable": true
+    },
+    {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": "internal_error",
+          "message": "Something went wrong in Radif. Try again."
+        }
+      },
+      "kind": "server",
+      "code": "internal_error",
+      "retryable": true
+    },
+    {
+      "status": 503,
+      "body": {
+        "error": {
+          "code": "service_busy",
+          "message": "Something went wrong. Please try again."
+        }
+      },
+      "kind": "server",
+      "code": "service_busy",
+      "retryable": true
+    },
+    {
+      "status": 502,
+      "raw_body": "<html><body>502 Bad Gateway</body></html>",
+      "kind": "server",
+      "code": "unknown",
+      "retryable": true
+    }
+  ]
+}

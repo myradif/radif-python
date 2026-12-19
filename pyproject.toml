@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "radif"
+version = "1.0.0"
+description = "Pay with Radif: create payments, verify signed messages and match payments to orders."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Radif" }]
+requires-python = ">=3.9"
+dependencies = []
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Source = "https://github.com/myradif/radif-python"
+
+[tool.setuptools]
+packages = ["radif"]
+
+[tool.setuptools.package-data]
+radif = ["py.typed"]

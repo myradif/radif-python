@@ -1,0 +1,54 @@
+{
+  "description": "Payment bodies as the API answers them. Every SDK must parse each into its payment type without error, keep unknown states as their string, and ignore unknown fields.",
+  "payments": {
+    "pending": {
+      "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+      "order_id": "1042",
+      "amount": 1250000,
+      "currency": "IRR",
+      "amount_toman": 125000,
+      "state": "pending",
+      "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+      "return_url": "https://shop.example/radif/return?order=1042",
+      "description": "Order 1042",
+      "created_at": "2026-12-15T10:00:00Z",
+      "expires_at": "2026-12-15T10:15:00Z",
+      "paid_at": null,
+      "reference": null
+    },
+    "paid": {
+      "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+      "order_id": "1042",
+      "amount": 1250000,
+      "currency": "IRR",
+      "amount_toman": 125000,
+      "state": "paid",
+      "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+      "return_url": "https://shop.example/radif/return?order=1042",
+      "description": "Order 1042",
+      "created_at": "2026-12-15T10:00:00Z",
+      "expires_at": "2026-12-15T10:15:00Z",
+      "paid_at": "2026-12-15T10:03:11Z",
+      "reference": "R-20261215-000042"
+    },
+    "unknown_state_and_fields": {
+      "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+      "order_id": "1042",
+      "amount": 1250000,
+      "currency": "IRR",
+      "amount_toman": 125000,
+      "state": "on_hold",
+      "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+      "return_url": "https://shop.example/radif/return?order=1042",
+      "description": "Order 1042",
+      "created_at": "2026-12-15T10:00:00Z",
+      "expires_at": "2026-12-15T10:15:00Z",
+      "paid_at": null,
+      "reference": null,
+      "installments": 3,
+      "new_object": {
+        "a": 1
+      }
+    }
+  }
+}

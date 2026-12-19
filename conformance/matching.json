@@ -1,0 +1,333 @@
+{
+  "description": "matchPayment(payment, expected) mirrors the WooCommerce plugin. It compares id, order_id, amount and currency strictly (a string must be a string, an amount must be an integer) and needs state to be a string. Any difference gives verdict `mismatch` with the differing field names in this order: id, order_id, amount, currency, state. Otherwise paid, canceled and expired give their own verdict, and every other state, known or not, gives `waiting`. Cases marked `wrong_type` carry a field of the wrong JSON type. An SDK whose payment type cannot hold it passes such a case by refusing to parse the body (an error the caller cannot mistake for paid) instead of returning a verdict.",
+  "expected": {
+    "payment_id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+    "order_id": "1042",
+    "amount": 1250000,
+    "currency": "IRR"
+  },
+  "cases": [
+    {
+      "name": "paid and matching",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "paid",
+      "mismatched": []
+    },
+    {
+      "name": "pending",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "pending",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": null,
+        "reference": null
+      },
+      "verdict": "waiting",
+      "mismatched": []
+    },
+    {
+      "name": "processing",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "processing",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": null,
+        "reference": null
+      },
+      "verdict": "waiting",
+      "mismatched": []
+    },
+    {
+      "name": "unknown state",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "on_hold",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": null,
+        "reference": null
+      },
+      "verdict": "waiting",
+      "mismatched": []
+    },
+    {
+      "name": "canceled",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "canceled",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": null,
+        "reference": null
+      },
+      "verdict": "canceled",
+      "mismatched": []
+    },
+    {
+      "name": "expired",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "expired",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": null,
+        "reference": null
+      },
+      "verdict": "expired",
+      "mismatched": []
+    },
+    {
+      "name": "paid but another order",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1043",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "order_id"
+      ]
+    },
+    {
+      "name": "paid but another amount",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250010,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "amount"
+      ]
+    },
+    {
+      "name": "amount as a string",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": "1250000",
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "amount"
+      ],
+      "wrong_type": true
+    },
+    {
+      "name": "amount as a float",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000.5,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "amount"
+      ],
+      "wrong_type": true
+    },
+    {
+      "name": "another currency",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRT",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "currency"
+      ]
+    },
+    {
+      "name": "another payment id",
+      "payment": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "id"
+      ]
+    },
+    {
+      "name": "order id as a number",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": 1042,
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "order_id"
+      ],
+      "wrong_type": true
+    },
+    {
+      "name": "state missing",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "1042",
+        "amount": 1250000,
+        "currency": "IRR",
+        "amount_toman": 125000,
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "state"
+      ],
+      "wrong_type": true
+    },
+    {
+      "name": "several differences",
+      "payment": {
+        "id": "6f0b2a8e-3c55-4d43-9a49-2d3f6a9a8a10",
+        "order_id": "9",
+        "amount": 1250000,
+        "currency": "IRT",
+        "amount_toman": 125000,
+        "state": "paid",
+        "checkout_url": "https://app-stage.radif.me/q/AbCd123456",
+        "return_url": "https://shop.example/radif/return?order=1042",
+        "description": "Order 1042",
+        "created_at": "2026-12-15T10:00:00Z",
+        "expires_at": "2026-12-15T10:15:00Z",
+        "paid_at": "2026-12-15T10:03:11Z",
+        "reference": "R-20261215-000042"
+      },
+      "verdict": "mismatch",
+      "mismatched": [
+        "order_id",
+        "currency"
+      ]
+    }
+  ]
+}
