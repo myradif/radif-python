@@ -1,0 +1,79 @@
+{
+  "description": "Which address a client calls, decided when it is built. A given base URL (`given_base_url`, the option `baseUrl`; empty counts as none) wins, without its trailing slash. Otherwise the environment option decides: `sandbox` true is the sandbox, false is production. With no environment option (the field is absent) the key decides: `rdf_live_` is production, `rdf_test_` is the sandbox. A key that contradicts an explicit environment (sandbox on with an `rdf_live_` key, sandbox off with an `rdf_test_` key) is refused, even with a given base URL. `base_url` is the address the client calls; `error` is the code of the configuration error it raises instead (status 0). The keys are fake.",
+  "production_base_url": "https://api.myradif.com/api/v1",
+  "sandbox_base_url": "https://api-stage.radif.me/api/v1",
+  "cases": [
+    {
+      "name": "a test key with no environment uses the sandbox",
+      "api_key": "rdf_test_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "base_url": "https://api-stage.radif.me/api/v1"
+    },
+    {
+      "name": "a live key with no environment uses production",
+      "api_key": "rdf_live_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "base_url": "https://api.myradif.com/api/v1"
+    },
+    {
+      "name": "sandbox on with a test key uses the sandbox",
+      "api_key": "rdf_test_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "sandbox": true,
+      "base_url": "https://api-stage.radif.me/api/v1"
+    },
+    {
+      "name": "sandbox off with a live key uses production",
+      "api_key": "rdf_live_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "sandbox": false,
+      "base_url": "https://api.myradif.com/api/v1"
+    },
+    {
+      "name": "sandbox on with a live key is refused",
+      "api_key": "rdf_live_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "sandbox": true,
+      "error": "configuration"
+    },
+    {
+      "name": "sandbox off with a test key is refused",
+      "api_key": "rdf_test_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "sandbox": false,
+      "error": "configuration"
+    },
+    {
+      "name": "a given base URL wins for a test key, without its trailing slash",
+      "api_key": "rdf_test_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "given_base_url": "https://radif.example/api/v1/",
+      "base_url": "https://radif.example/api/v1"
+    },
+    {
+      "name": "a given base URL wins for a live key",
+      "api_key": "rdf_live_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "given_base_url": "https://radif.example/api/v1",
+      "base_url": "https://radif.example/api/v1"
+    },
+    {
+      "name": "a given base URL wins over a matching environment",
+      "api_key": "rdf_test_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "sandbox": true,
+      "given_base_url": "https://radif.example/api/v1",
+      "base_url": "https://radif.example/api/v1"
+    },
+    {
+      "name": "a given base URL does not excuse a contradiction",
+      "api_key": "rdf_live_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "sandbox": true,
+      "given_base_url": "https://radif.example/api/v1",
+      "error": "configuration"
+    },
+    {
+      "name": "an empty base URL counts as none",
+      "api_key": "rdf_live_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "given_base_url": "",
+      "base_url": "https://api.myradif.com/api/v1"
+    },
+    {
+      "name": "a malformed key is refused whatever the environment",
+      "api_key": "rdf_live_abc+def",
+      "sandbox": false,
+      "error": "configuration"
+    }
+  ]
+}

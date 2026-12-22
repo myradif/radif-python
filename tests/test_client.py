@@ -40,7 +40,7 @@ class HeadersTest(unittest.TestCase):
         self.assertEqual(headers["Authorization"], f"Bearer {TEST_KEY}")
         self.assertEqual(headers["Accept"], "application/json")
         self.assertEqual(headers["Accept-Language"], "en")
-        self.assertRegex(headers["User-Agent"], r"^radif-python/1\.0\.0 \([A-Za-z]+ \d+\.\d+\.\d+.*\)$")
+        self.assertRegex(headers["User-Agent"], r"^radif-python/1\.1\.0 \([A-Za-z]+ \d+\.\d+\.\d+.*\)$")
         self.assertNotIn("Idempotency-Key", headers)
 
     def test_create_sends_json_and_the_idempotency_key(self) -> None:
@@ -222,10 +222,15 @@ class ConfigurationTest(unittest.TestCase):
     def test_a_test_key_defaults_to_the_sandbox(self) -> None:
         self.assertEqual(radif.Client(TEST_KEY).base_url, "https://api-stage.radif.me/api/v1")
 
-    def test_a_live_key_needs_a_base_url(self) -> None:
+    def test_a_live_key_defaults_to_production(self) -> None:
+        self.assertEqual(radif.Client("rdf_live_" + "A" * 43).base_url, "https://api.myradif.com/api/v1")
+
+    def test_a_live_key_in_the_sandbox_names_the_fix_without_the_key(self) -> None:
+        key = "rdf_live_" + "A" * 43
         with self.assertRaises(radif.ConfigurationError) as raised:
-            radif.Client("rdf_live_" + "A" * 43)
-        self.assertIn("production address", raised.exception.message)
+            radif.Client(key, sandbox=True)
+        self.assertIn("drop sandbox=True", raised.exception.message)
+        self.assertNotIn(key, raised.exception.message)
         self.assertEqual((raised.exception.status, raised.exception.code), (0, "configuration"))
 
     def test_a_live_key_with_a_base_url_is_accepted(self) -> None:

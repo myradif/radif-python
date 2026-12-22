@@ -27,6 +27,7 @@ from ._errors import (
 from ._payment import Payment
 from ._version import VERSION
 
+PRODUCTION_BASE_URL = "https://api.myradif.com/api/v1"
 SANDBOX_BASE_URL = "https://api-stage.radif.me/api/v1"
 TEST_KEY_PREFIX = "rdf_test_"
 LIVE_KEY_PREFIX = "rdf_live_"
@@ -94,9 +95,10 @@ class _RefuseRedirects(urllib.request.HTTPRedirectHandler):
 class Client:
     """Talks to the Pay with Radif API with one website's API key.
 
-    An ``rdf_test_`` key uses the sandbox unless ``base_url`` is given. An
-    ``rdf_live_`` key needs ``base_url``: the production address Radif gives
-    when the website goes live. Connection failures, timeouts and the answers
+    The key picks the environment: an ``rdf_live_`` key talks to production,
+    an ``rdf_test_`` key to the sandbox. Pass ``sandbox=True`` (or ``False``)
+    to state it; a key that contradicts it raises :class:`ConfigurationError`.
+    ``base_url``, when given, wins over both. Connection failures, timeouts and the answers
     429, 500, 502, 503 and 504 are retried up to ``max_retries`` times.
     Redirects are never followed: a 3xx raises :class:`RadifError` with its status.
 
@@ -112,8 +114,9 @@ class Client:
         base_url: Optional[str] = None,
         timeout: float = DEFAULT_TIMEOUT_SECONDS,
         max_retries: int = DEFAULT_MAX_RETRIES,
+        sandbox: Optional[bool] = None,
     ) -> None:
-        self._base_url = _resolve_base_url(api_key, base_url)
+        self._base_url = _resolve_base_url(api_key, base_url, sandbox)
         if not isinstance(timeout, (int, float)) or isinstance(timeout, bool) or timeout <= 0:
             raise ConfigurationError("The timeout must be more than zero seconds.", code="configuration")
         self._api_key = api_key
@@ -221,20 +224,28 @@ class Client:
         self._sleep(delay * (1 + RETRY_JITTER_RATIO * self._random()))
 
 
-def _resolve_base_url(api_key: str, base_url: Optional[str]) -> str:
+def _resolve_base_url(api_key: str, base_url: Optional[str], sandbox: Optional[bool]) -> str:
     if not isinstance(api_key, str) or not _ACCEPTED_API_KEY.fullmatch(api_key):
         raise ConfigurationError(
             f"The API key must be {TEST_KEY_PREFIX} or {LIVE_KEY_PREFIX} followed only by A-Z a-z 0-9 _ -.",
             code="configuration",
         )
-    if base_url:
-        return base_url.rstrip("/")
-    if api_key.startswith(LIVE_KEY_PREFIX):
+    if sandbox is not None and not isinstance(sandbox, bool):
+        raise ConfigurationError("sandbox must be True, False or None.", code="configuration")
+    if sandbox is True and api_key.startswith(LIVE_KEY_PREFIX):
         raise ConfigurationError(
-            "A live key needs base_url: pass the production address Radif gave when the website went live.",
+            "An rdf_live_ key works only in production: drop sandbox=True, or use an rdf_test_ key for the sandbox.",
             code="configuration",
         )
-    return SANDBOX_BASE_URL
+    if sandbox is False and api_key.startswith(TEST_KEY_PREFIX):
+        raise ConfigurationError(
+            "An rdf_test_ key works only in the sandbox: pass sandbox=True, or use an rdf_live_ key for production.",
+            code="configuration",
+        )
+    if base_url:
+        return base_url.rstrip("/")
+    use_sandbox = api_key.startswith(TEST_KEY_PREFIX) if sandbox is None else sandbox
+    return SANDBOX_BASE_URL if use_sandbox else PRODUCTION_BASE_URL
 
 
 def _path_segment(payment_id: str) -> str:

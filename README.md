@@ -88,7 +88,7 @@ The table reads one row per error class.
 | `ServerError` | 5xx | Yes |
 | `APIConnectionError` | No answer: the connection failed or timed out (`connection_failed`) | Yes |
 | `SignatureError` | The message secret is empty (`signature_secret_missing`), or the signature is malformed, stale or does not match, or the verified body is not an event | — |
-| `ConfigurationError` | A malformed key, a timeout of zero or less, or a live key without a base URL (`configuration`) | — |
+| `ConfigurationError` | A malformed key, a timeout of zero or less, or a key that contradicts `sandbox` (`configuration`) | — |
 | `RadifError` itself | A redirect (3xx) or another status with no family (405, 413 …), or a 2xx that is not a payment (`invalid_response`) | No |
 
 Errors the SDK raises itself carry status 0. Redirects are never followed, so the key never goes to another host. An answer cut off while it is read counts as a connection failure. An error answer that is not the documented JSON still raises its status's class, with code `unknown`. Retries happen up to `max_retries` times (default 2), after about 0.5 s and 1 s. A create is retried with the same idempotency key. After a `ServerError` or an `APIConnectionError` on a create, the outcome is unknown: send it again with the same key.
@@ -96,14 +96,22 @@ Errors the SDK raises itself carry status 0. Redirects are never followed, so th
 ## Options
 
 ```python
-radif.Client(api_key, base_url=None, timeout=30.0, max_retries=2)
+radif.Client(api_key, base_url=None, timeout=30.0, max_retries=2, sandbox=None)
 ```
 
-## Sandbox
+`base_url`, when given, wins over `sandbox` and the key.
 
-The sandbox holds test money and a mock bank. An `rdf_test_` key uses it by default. To get a sandbox website and key, email Radif with your business and your test domain.
+## Production and sandbox
 
-A live key (`rdf_live_`) needs `base_url`: the production address Radif gives when your website goes live.
+The client talks to production, `https://api.myradif.com/api/v1` (`radif.PRODUCTION_BASE_URL`), with an `rdf_live_` key. The sandbox, `https://api-stage.radif.me/api/v1` (`radif.SANDBOX_BASE_URL`), holds test money and a mock bank and takes `rdf_test_` keys. To get a sandbox website and key, email Radif with your business and your test domain.
+
+The key picks the environment on its own. To state it, pass `sandbox=True` (or `False`):
+
+```python
+client = radif.Client(os.environ["RADIF_API_KEY"], sandbox=True)
+```
+
+A key that contradicts `sandbox` (an `rdf_live_` key with `sandbox=True`, or an `rdf_test_` key with `sandbox=False`) raises `ConfigurationError`, so a test key never reaches production by mistake.
 
 ## Tests
 

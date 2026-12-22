@@ -14,6 +14,7 @@ Quick start::
 
 from ._client import (
     LIVE_KEY_PREFIX,
+    PRODUCTION_BASE_URL,
     SANDBOX_BASE_URL,
     TEST_KEY_PREFIX,
     Client,
@@ -62,6 +63,7 @@ __all__ = [
     "Payment",
     "PaymentMatch",
     "PermissionDeniedError",
+    "PRODUCTION_BASE_URL",
     "RadifError",
     "RateLimitError",
     "SANDBOX_BASE_URL",

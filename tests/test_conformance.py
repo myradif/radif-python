@@ -1,4 +1,4 @@
-"""The shared conformance kit: signatures, errors, payments and matching."""
+"""The shared conformance kit: signatures, errors, payments, matching and environments."""
 
 from __future__ import annotations
 
@@ -177,3 +177,28 @@ class MatchingConformanceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EnvironmentConformanceTest(unittest.TestCase):
+    def test_the_addresses_match_the_kit(self) -> None:
+        kit = load_conformance("environments.json")
+        self.assertEqual(radif.PRODUCTION_BASE_URL, kit["production_base_url"])
+        self.assertEqual(radif.SANDBOX_BASE_URL, kit["sandbox_base_url"])
+
+    def test_every_environment_case(self) -> None:
+        kit = load_conformance("environments.json")
+        self.assertGreater(len(kit["cases"]), 0)
+        for case in kit["cases"]:
+            with self.subTest(case["name"]):
+                options = {}
+                if "given_base_url" in case:
+                    options["base_url"] = case["given_base_url"]
+                if "sandbox" in case:
+                    options["sandbox"] = case["sandbox"]
+                if "error" in case:
+                    with self.assertRaises(radif.ConfigurationError) as raised:
+                        radif.Client(case["api_key"], **options)
+                    self.assertEqual((raised.exception.status, raised.exception.code), (0, case["error"]))
+                    self.assertNotIn(case["api_key"], str(raised.exception))
+                else:
+                    self.assertEqual(radif.Client(case["api_key"], **options).base_url, case["base_url"])
